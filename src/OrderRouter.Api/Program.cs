@@ -11,7 +11,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureHttpJsonOptions(opts =>
     opts.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-builder.Services.AddDbContext<AppDbContext>(opts => opts.UseSqlite("Data Source=orders.db"));
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Data Source=orders.db";
+
+builder.Services.AddDbContext<AppDbContext>(opts => opts.UseSqlite(connectionString));
 builder.Services.AddScoped<TenantContext>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddSingleton<InMemoryEventBus>();
